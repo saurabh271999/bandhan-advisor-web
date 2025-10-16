@@ -105,10 +105,15 @@ const AddVendorsScreen = () => {
   const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSubcategoryModal, setShowSubcategoryModal] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<Subcategory | null>(null);
-  const [isUploadingBusinessImage, setIsUploadingBusinessImage] = useState(false);
-  const [isUploadingBusinessVideo, setIsUploadingBusinessVideo] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null
+  );
+  const [selectedSubcategory, setSelectedSubcategory] =
+    useState<Subcategory | null>(null);
+  const [isUploadingBusinessImage, setIsUploadingBusinessImage] =
+    useState(false);
+  const [isUploadingBusinessVideo, setIsUploadingBusinessVideo] =
+    useState(false);
   const [isUploadingAadhaar, setIsUploadingAadhaar] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -141,7 +146,8 @@ const AddVendorsScreen = () => {
     getQuery({
       url: apiUrls.categories.getAllCategories,
       onSuccess: (response: any) => {
-        const categoriesData = response.data?.categories || response.categories || [];
+        const categoriesData =
+          response.data?.categories || response.categories || [];
         setCategories(categoriesData);
       },
       onFail: (error: any) => {
@@ -202,7 +208,10 @@ const AddVendorsScreen = () => {
     updateFormData("pincode", numericText);
   };
 
-  const updateFormData = (field: keyof VendorFormData, value: string | boolean) => {
+  const updateFormData = (
+    field: keyof VendorFormData,
+    value: string | boolean
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -211,29 +220,39 @@ const AddVendorsScreen = () => {
 
   const validateForm = (): boolean => {
     const newErrors: Partial<VendorFormData> = {};
-    if (!formData.userName.trim()) newErrors.userName = "Vendor name is required";
+    if (!formData.userName.trim())
+      newErrors.userName = "Vendor name is required";
     if (!formData.emailId.trim()) newErrors.emailId = "Email is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.emailId))
       newErrors.emailId = "Please enter a valid email address";
-    if (!formData.mobileNumber.trim()) newErrors.mobileNumber = "Mobile number is required";
+    if (!formData.mobileNumber.trim())
+      newErrors.mobileNumber = "Mobile number is required";
     else if (!/^\d{10}$/.test(formData.mobileNumber.replace(/\D+/g, "")))
       newErrors.mobileNumber = "Please enter exactly 10-digit mobile number";
     if (!formData.password || formData.password.length < 6)
       newErrors.password = "Password must be at least 6 characters";
-    if (formData.confirmPassword && formData.confirmPassword !== formData.password)
+    if (
+      formData.confirmPassword &&
+      formData.confirmPassword !== formData.password
+    )
       newErrors.confirmPassword = "Passwords do not match";
-    if (!formData.businessName.trim()) newErrors.businessName = "Business name is required";
+    if (!formData.businessName.trim())
+      newErrors.businessName = "Business name is required";
     if (!formData.address.trim()) newErrors.address = "Address is required";
     if (!formData.pincode.trim()) newErrors.pincode = "Pincode is required";
     else if (!/^[1-9]\d{5}$/.test(formData.pincode))
-      newErrors.pincode = "Please enter a valid 6-digit pincode (cannot start with 0)";
+      newErrors.pincode =
+        "Please enter a valid 6-digit pincode (cannot start with 0)";
     if (!formData.categoryId) newErrors.categoryId = "Category is required";
-    if (!formData.aadharCard.trim()) newErrors.aadharCard = "Aadhar card number is required";
+    if (!formData.aadharCard.trim())
+      newErrors.aadharCard = "Aadhar card number is required";
     else if (!/^\d{12}$/.test(formData.aadharCard))
       newErrors.aadharCard = "Please enter a valid 12-digit Aadhar number";
-    if (!formData.panCard.trim()) newErrors.panCard = "PAN card number is required";
+    if (!formData.panCard.trim())
+      newErrors.panCard = "PAN card number is required";
     else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.panCard))
-      newErrors.panCard = "Please enter a valid PAN card number (e.g., ABCDE1234F)";
+      newErrors.panCard =
+        "Please enter a valid PAN card number (e.g., ABCDE1234F)";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -285,7 +304,8 @@ const AddVendorsScreen = () => {
           });
         },
         onFail: (error: any) => {
-          const errorMessage = error?.response?.data?.message || "Failed to create vendor";
+          const errorMessage =
+            error?.response?.data?.message || "Failed to create vendor";
           setModalState({
             isVisible: true,
             type: "error",
@@ -319,7 +339,10 @@ const AddVendorsScreen = () => {
 
   const handleSubcategorySelect = (subcategory: Subcategory) => {
     setSelectedSubcategory(subcategory);
-    setFormData((prev) => ({ ...prev, subcategoryId: subcategory.subcategory_id }));
+    setFormData((prev) => ({
+      ...prev,
+      subcategoryId: subcategory.subcategory_id,
+    }));
     setShowSubcategoryModal(false);
   };
 
@@ -329,7 +352,11 @@ const AddVendorsScreen = () => {
       if (imageUri) {
         if (type === "business") setIsUploadingBusinessImage(true);
         else setIsUploadingAadhaar(true);
+
+        console.log("Starting image upload for type:", type, "URI:", imageUri);
         const uploadedUrl = await uploadImage(imageUri);
+        console.log("Image upload successful, URL:", uploadedUrl);
+
         if (type === "business") {
           setFormData((prev) => ({
             ...prev,
@@ -342,12 +369,13 @@ const AddVendorsScreen = () => {
           }));
         }
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Image upload error:", error);
       setModalState({
         isVisible: true,
         type: "error",
         title: "Upload Failed",
-        message: "Failed to upload image. Please try again.",
+        message: error?.message || "Failed to upload image. Please try again.",
         onClose: () => setModalState({ ...modalState, isVisible: false }),
       });
     } finally {
@@ -368,7 +396,11 @@ const AddVendorsScreen = () => {
       const videoUri = await pickVideo();
       if (videoUri) {
         setIsUploadingBusinessVideo(true);
+
+        console.log("Starting video upload for type:", type, "URI:", videoUri);
         const uploadedUrl = await uploadVideo(videoUri);
+        console.log("Video upload successful, URL:", uploadedUrl);
+
         if (type === "business") {
           setFormData((prev) => ({
             ...prev,
@@ -376,12 +408,13 @@ const AddVendorsScreen = () => {
           }));
         }
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Video upload error:", error);
       setModalState({
         isVisible: true,
         type: "error",
         title: "Upload Failed",
-        message: "Failed to upload video. Please try again.",
+        message: error?.message || "Failed to upload video. Please try again.",
         onClose: () => setModalState({ ...modalState, isVisible: false }),
       });
     } finally {
@@ -391,27 +424,47 @@ const AddVendorsScreen = () => {
 
   const handleDocumentUpload = (type: string) => {
     if (type === "Business Videos") {
-      Alert.alert("Upload Video", `Upload ${type} video`, [
-        { text: "Cancel", style: "cancel" },
-        { text: "Camera", onPress: () => handleVideoUpload("business") },
-        { text: "Gallery", onPress: () => handleVideoUpload("business") },
-      ]);
+      if (isWeb) {
+        // For web, directly trigger video upload
+        handleVideoUpload("business");
+      } else {
+        Alert.alert("Upload Video", `Upload ${type} video`, [
+          { text: "Cancel", style: "cancel" },
+          { text: "Camera", onPress: () => handleVideoUpload("business") },
+          { text: "Gallery", onPress: () => handleVideoUpload("business") },
+        ]);
+      }
     } else {
       if (type === "Aadhaar Document" && formData.aadhaarDoc.length >= 2) {
-        Alert.alert("Limit Reached", "You can upload maximum 2 Aadhaar documents");
+        Alert.alert(
+          "Limit Reached",
+          "You can upload maximum 2 Aadhaar documents"
+        );
         return;
       }
-      Alert.alert("Upload Document", `Upload ${type} document`, [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Camera",
-          onPress: () => handleImageUpload(type === "Business Images" ? "business" : "aadhaar"),
-        },
-        {
-          text: "Gallery",
-          onPress: () => handleImageUpload(type === "Business Images" ? "business" : "aadhaar"),
-        },
-      ]);
+
+      if (isWeb) {
+        // For web, directly trigger image upload
+        handleImageUpload(type === "Business Images" ? "business" : "aadhaar");
+      } else {
+        Alert.alert("Upload Document", `Upload ${type} document`, [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Camera",
+            onPress: () =>
+              handleImageUpload(
+                type === "Business Images" ? "business" : "aadhaar"
+              ),
+          },
+          {
+            text: "Gallery",
+            onPress: () =>
+              handleImageUpload(
+                type === "Business Images" ? "business" : "aadhaar"
+              ),
+          },
+        ]);
+      }
     }
   };
 
@@ -466,7 +519,9 @@ const AddVendorsScreen = () => {
           placeholder={placeholder}
           placeholderTextColor={Colors.light.textSecondary}
           value={formData[field] as string}
-          onChangeText={customOnChangeText || ((value) => updateFormData(field, value))}
+          onChangeText={
+            customOnChangeText || ((value) => updateFormData(field, value))
+          }
           keyboardType={keyboardType}
           autoCapitalize={keyboardType === "email-address" ? "none" : "words"}
           secureTextEntry={isPasswordField ? !showPassword : secureTextEntry}
@@ -481,7 +536,9 @@ const AddVendorsScreen = () => {
           </TouchableOpacity>
         )}
       </View>
-      {errors[field] && <ThemedText style={styles.errorText}>{errors[field]}</ThemedText>}
+      {errors[field] && (
+        <ThemedText style={styles.errorText}>{errors[field]}</ThemedText>
+      )}
     </View>
   );
 
@@ -501,24 +558,41 @@ const AddVendorsScreen = () => {
         style={[styles.selectInput, errors[field] && styles.textInputError]}
         onPress={onPress}
       >
-        <ThemedText style={[styles.selectText, !selectedItem && styles.placeholderText]}>
+        <ThemedText
+          style={[styles.selectText, !selectedItem && styles.placeholderText]}
+        >
           {selectedItem
-            ? selectedItem.category_name || selectedItem.subcategory_name || selectedItem.userName
+            ? selectedItem.category_name ||
+              selectedItem.subcategory_name ||
+              selectedItem.userName
             : placeholder}
         </ThemedText>
-        <Ionicons name="chevron-down" size={20} color={Colors.light.textSecondary} />
+        <Ionicons
+          name="chevron-down"
+          size={20}
+          color={Colors.light.textSecondary}
+        />
       </TouchableOpacity>
-      {errors[field] && <ThemedText style={styles.errorText}>{errors[field]}</ThemedText>}
+      {errors[field] && (
+        <ThemedText style={styles.errorText}>{errors[field]}</ThemedText>
+      )}
     </View>
   );
 
-  const renderDocumentUpload = (label: string, field: keyof VendorFormData, type: string) => {
+  const renderDocumentUpload = (
+    label: string,
+    field: keyof VendorFormData,
+    type: string
+  ) => {
     const isArrayField = Array.isArray(formData[field]);
     const fieldValue = formData[field] as string | string[];
     return (
       <View style={styles.inputGroup}>
         <ThemedText style={styles.inputLabel}>
-          {label} {isArrayField ? <ThemedText style={styles.required}>*</ThemedText> : null}
+          {label}{" "}
+          {isArrayField ? (
+            <ThemedText style={styles.required}>*</ThemedText>
+          ) : null}
         </ThemedText>
         {isArrayField && fieldValue.length > 0 && (
           <View style={styles.imagePreviewContainer}>
@@ -526,13 +600,21 @@ const AddVendorsScreen = () => {
               <View key={index} style={styles.imagePreviewItem}>
                 {type === "Business Videos" ? (
                   <View style={styles.videoPreviewContainer}>
-                    <Image source={{ uri: url }} style={styles.imagePreview} resizeMode="cover" />
+                    <Image
+                      source={{ uri: url }}
+                      style={styles.imagePreview}
+                      resizeMode="cover"
+                    />
                     <View style={styles.playIconOverlay}>
                       <Ionicons name="play-circle" size={60} color="#FFFFFF" />
                     </View>
                   </View>
                 ) : (
-                  <Image source={{ uri: url }} style={styles.imagePreview} resizeMode="cover" />
+                  <Image
+                    source={{ uri: url }}
+                    style={styles.imagePreview}
+                    resizeMode="cover"
+                  />
                 )}
                 <TouchableOpacity
                   style={styles.removeImageButton}
@@ -547,7 +629,9 @@ const AddVendorsScreen = () => {
         <TouchableOpacity
           style={[
             styles.documentUpload,
-            type === "Aadhaar Document" && fieldValue.length >= 2 && styles.documentUploadDisabled,
+            type === "Aadhaar Document" &&
+              fieldValue.length >= 2 &&
+              styles.documentUploadDisabled,
           ]}
           onPress={() => handleDocumentUpload(type)}
           disabled={
@@ -560,25 +644,37 @@ const AddVendorsScreen = () => {
           {type === "Business Videos" && isUploadingBusinessVideo ? (
             <View style={styles.loaderContainer}>
               <ActivityIndicator size="small" color="#FF6B35" />
-              <ThemedText style={styles.loaderText}>Uploading business video...</ThemedText>
+              <ThemedText style={styles.loaderText}>
+                Uploading business video...
+              </ThemedText>
             </View>
           ) : type === "Business Images" && isUploadingBusinessImage ? (
             <View style={styles.loaderContainer}>
               <ActivityIndicator size="small" color="#3B82F6" />
-              <ThemedText style={styles.loaderText}>Uploading business image...</ThemedText>
+              <ThemedText style={styles.loaderText}>
+                Uploading business image...
+              </ThemedText>
             </View>
           ) : type === "Aadhaar Document" && isUploadingAadhaar ? (
             <View style={styles.loaderContainer}>
               <ActivityIndicator size="small" color="#10B981" />
-              <ThemedText style={styles.loaderText}>Uploading document...</ThemedText>
+              <ThemedText style={styles.loaderText}>
+                Uploading document...
+              </ThemedText>
             </View>
           ) : (
-            <Ionicons name="cloud-upload-outline" size={24} color={Colors.light.primary} />
+            <Ionicons
+              name="cloud-upload-outline"
+              size={24}
+              color={Colors.light.primary}
+            />
           )}
           <ThemedText
             style={[
               styles.uploadText,
-              type === "Aadhaar Document" && fieldValue.length >= 2 && styles.uploadTextDisabled,
+              type === "Aadhaar Document" &&
+                fieldValue.length >= 2 &&
+                styles.uploadTextDisabled,
             ]}
           >
             {type === "Business Videos" && isUploadingBusinessVideo
@@ -621,9 +717,18 @@ const AddVendorsScreen = () => {
             data={categories}
             keyExtractor={(item) => item._id}
             renderItem={({ item }) => (
-              <TouchableOpacity style={styles.modalItem} onPress={() => handleCategorySelect(item)}>
-                <ThemedText style={styles.modalItemText}>{item.category_name}</ThemedText>
-                <Ionicons name="chevron-forward" size={20} color={Colors.light.textSecondary} />
+              <TouchableOpacity
+                style={styles.modalItem}
+                onPress={() => handleCategorySelect(item)}
+              >
+                <ThemedText style={styles.modalItemText}>
+                  {item.category_name}
+                </ThemedText>
+                <Ionicons
+                  name="chevron-forward"
+                  size={20}
+                  color={Colors.light.textSecondary}
+                />
               </TouchableOpacity>
             )}
           />
@@ -642,7 +747,9 @@ const AddVendorsScreen = () => {
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <ThemedText style={styles.modalTitle}>Select Subcategory</ThemedText>
+            <ThemedText style={styles.modalTitle}>
+              Select Subcategory
+            </ThemedText>
             <TouchableOpacity onPress={() => setShowSubcategoryModal(false)}>
               <Ionicons name="close" size={24} color={Colors.light.text} />
             </TouchableOpacity>
@@ -655,8 +762,14 @@ const AddVendorsScreen = () => {
                 style={styles.modalItem}
                 onPress={() => handleSubcategorySelect(item)}
               >
-                <ThemedText style={styles.modalItemText}>{item.subcategory_name}</ThemedText>
-                <Ionicons name="chevron-forward" size={20} color={Colors.light.textSecondary} />
+                <ThemedText style={styles.modalItemText}>
+                  {item.subcategory_name}
+                </ThemedText>
+                <Ionicons
+                  name="chevron-forward"
+                  size={20}
+                  color={Colors.light.textSecondary}
+                />
               </TouchableOpacity>
             )}
           />
@@ -669,7 +782,9 @@ const AddVendorsScreen = () => {
     const isSuccess = modalState.type === "success";
     const iconName = isSuccess ? "checkmark-circle" : "alert-circle";
     const iconColor = isSuccess ? "#10B981" : "#EF4444";
-    const buttonColor = isSuccess ? ["#10B981", "#059669"] : ["#EF4444", "#DC2626"];
+    const buttonColor = isSuccess
+      ? ["#10B981", "#059669"]
+      : ["#EF4444", "#DC2626"];
 
     return (
       <Modal
@@ -680,13 +795,28 @@ const AddVendorsScreen = () => {
       >
         <View style={styles.statusModalOverlay}>
           <View style={styles.statusModalContainer}>
-            <View style={[styles.statusModalIconContainer, { borderColor: iconColor }]}>
+            <View
+              style={[
+                styles.statusModalIconContainer,
+                { borderColor: iconColor },
+              ]}
+            >
               <Ionicons name={iconName} size={60} color={iconColor} />
             </View>
-            <ThemedText style={styles.statusModalTitle}>{modalState.title}</ThemedText>
-            <ThemedText style={styles.statusModalMessage}>{modalState.message}</ThemedText>
-            <TouchableOpacity onPress={modalState.onClose} style={styles.statusModalButton}>
-              <LinearGradient colors={buttonColor as [string, string]} style={styles.statusModalButtonGradient}>
+            <ThemedText style={styles.statusModalTitle}>
+              {modalState.title}
+            </ThemedText>
+            <ThemedText style={styles.statusModalMessage}>
+              {modalState.message}
+            </ThemedText>
+            <TouchableOpacity
+              onPress={modalState.onClose}
+              style={styles.statusModalButton}
+            >
+              <LinearGradient
+                colors={buttonColor as [string, string]}
+                style={styles.statusModalButtonGradient}
+              >
                 <ThemedText style={styles.statusModalButtonText}>OK</ThemedText>
               </LinearGradient>
             </TouchableOpacity>
@@ -721,7 +851,10 @@ const AddVendorsScreen = () => {
         end={{ x: 1, y: 1 }}
       >
         <View style={styles.headerContent}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
             <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
           </TouchableOpacity>
           <ThemedText style={styles.headerTitle}>Add New Vendor</ThemedText>
@@ -736,15 +869,27 @@ const AddVendorsScreen = () => {
         <ScrollView
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[styles.scrollContent, isWeb && styles.webScrollContent]}
+          contentContainerStyle={[
+            styles.scrollContent,
+            isWeb && styles.webScrollContent,
+          ]}
         >
           <View style={isWeb && styles.webFormContainer}>
             {renderSection(
               "person-circle",
               "Personal Information",
               <>
-                {renderInputField("Vendor Name", "userName", "Enter user's full name")}
-                {renderInputField("Email Address", "emailId", "Enter email address", "email-address")}
+                {renderInputField(
+                  "Vendor Name",
+                  "userName",
+                  "Enter user's full name"
+                )}
+                {renderInputField(
+                  "Email Address",
+                  "emailId",
+                  "Enter email address",
+                  "email-address"
+                )}
                 {renderInputField(
                   "Mobile Number",
                   "mobileNumber",
@@ -785,9 +930,15 @@ const AddVendorsScreen = () => {
               "business",
               "Business Information",
               <>
-                {renderInputField("Business Name", "businessName", "Business name")}
+                {renderInputField(
+                  "Business Name",
+                  "businessName",
+                  "Business name"
+                )}
                 <View style={styles.inputGroup}>
-                  <ThemedText style={styles.inputLabel}>Business Description</ThemedText>
+                  <ThemedText style={styles.inputLabel}>
+                    Business Description
+                  </ThemedText>
                   <View style={styles.textAreaContainer}>
                     <View style={styles.textAreaIconLeft}>
                       <Ionicons
@@ -801,13 +952,19 @@ const AddVendorsScreen = () => {
                       placeholder="Describe the business..."
                       placeholderTextColor={Colors.light.textSecondary}
                       value={formData.description}
-                      onChangeText={(value) => updateFormData("description", value)}
+                      onChangeText={(value) =>
+                        updateFormData("description", value)
+                      }
                       multiline
                       textAlignVertical="top"
                     />
                   </View>
                 </View>
-                {renderInputField("Address", "address", "Enter complete address")}
+                {renderInputField(
+                  "Address",
+                  "address",
+                  "Enter complete address"
+                )}
                 {renderInputField(
                   "Pincode",
                   "pincode",
@@ -832,7 +989,9 @@ const AddVendorsScreen = () => {
                       placeholder="Add price"
                       placeholderTextColor={Colors.light.textSecondary}
                       value={formData.priceList}
-                      onChangeText={(value) => updateFormData("priceList", value)}
+                      onChangeText={(value) =>
+                        updateFormData("priceList", value)
+                      }
                     />
                   </View>
                 </View>
@@ -891,31 +1050,54 @@ const AddVendorsScreen = () => {
               "document-attach",
               "Document Upload",
               <>
-                {renderDocumentUpload("Aadhaar Document", "aadhaarDoc", "Aadhaar Document")}
-                {renderDocumentUpload("Business Images", "businessImage", "Business Images")}
-                {renderDocumentUpload("Business Videos", "businessVideos", "Business Videos")}
+                {renderDocumentUpload(
+                  "Aadhaar Document",
+                  "aadhaarDoc",
+                  "Aadhaar Document"
+                )}
+                {renderDocumentUpload(
+                  "Business Images",
+                  "businessImage",
+                  "Business Images"
+                )}
+                {renderDocumentUpload(
+                  "Business Videos",
+                  "businessVideos",
+                  "Business Videos"
+                )}
               </>
             )}
 
             <View style={styles.submitContainer}>
               <TouchableOpacity
-                style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
+                style={[
+                  styles.submitButton,
+                  isSubmitting && styles.submitButtonDisabled,
+                ]}
                 onPress={handleSubmit}
                 disabled={isSubmitting}
               >
                 <LinearGradient
-                  colors={isSubmitting ? ["#9CA3AF", "#6B7280"] : ["#2563EB", "#3B82F6"]}
+                  colors={
+                    isSubmitting
+                      ? ["#9CA3AF", "#6B7280"]
+                      : ["#2563EB", "#3B82F6"]
+                  }
                   style={styles.submitGradient}
                 >
                   {isSubmitting ? (
                     <View style={styles.loadingContainer}>
                       <Ionicons name="refresh" size={20} color="#FFFFFF" />
-                      <ThemedText style={styles.submitText}>Adding Vendor...</ThemedText>
+                      <ThemedText style={styles.submitText}>
+                        Adding Vendor...
+                      </ThemedText>
                     </View>
                   ) : (
                     <View style={styles.submitContent}>
                       <Ionicons name="add-circle" size={20} color="#FFFFFF" />
-                      <ThemedText style={styles.submitText}>Add Vendor</ThemedText>
+                      <ThemedText style={styles.submitText}>
+                        Add Vendor
+                      </ThemedText>
                     </View>
                   )}
                 </LinearGradient>
